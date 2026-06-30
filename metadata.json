@@ -1,0 +1,6 @@
+{
+  "name": "Mustang Fries & Burger Portal",
+  "description": "Official restaurant website, admin CMS, ordering, billing, and payment management system for Mustang Fries & Burger in Kathmandu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Mustang Fries & Burger - Authentic double-fried Himalayan chips, gourmet burgers, and fast food in Kathmandu. Order online for delivery or pickup." />
+    <title>Mustang Fries & Burger | Ektabasti, Kathmandu</title>
+    
+    <!-- SEO and AEO Optimization -->
+    <link rel="canonical" href="https://mustangfries.com/" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="author" content="Mustang Fries & Burger" />
+    <meta name="keywords" content="burgers, fries, momo, fast food, Kathmandu, Mustang Fries, online ordering, food delivery, Ektabasti" />
+    
+    <!-- Open Graph Tags -->
+    <meta property="og:type" content="restaurant.restaurant" />
+    <meta property="og:title" content="Mustang Fries & Burger | Kathmandu" />
+    <meta property="og:description" content="Authentic double-fried Himalayan chips and gourmet burgers in Kathmandu. Order online now." />
+    <meta property="og:url" content="https://mustangfries.com/" />
+    <meta property="og:site_name" content="Mustang Fries & Burger" />
+    <meta property="restaurant:contact_info:street_address" content="Ektabasti, Mandikhatar" />
+    <meta property="restaurant:contact_info:locality" content="Kathmandu" />
+    <meta property="restaurant:contact_info:country_name" content="Nepal" />
+    
+    <!-- Twitter Tags -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Mustang Fries & Burger" />
+    <meta name="twitter:description" content="Gourmet burgers and fries in Kathmandu. Order online for delivery or pickup." />
+
+    <!-- Schema.org Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Restaurant",
+      "name": "Mustang Fries & Burger",
+      "image": "https://mustangfries.com/icon.png",
+      "@id": "https://mustangfries.com/",
+      "url": "https://mustangfries.com/",
+      "telephone": "+9779808089844",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Ektabasti, Mandikhatar",
+        "addressLocality": "Kathmandu",
+        "addressRegion": "Bagmati",
+        "addressCountry": "NP"
+      },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": 27.733,
+        "longitude": 85.345
+      },
+      "servesCuisine": ["Burgers", "Fast Food", "Nepali"],
+      "priceRange": "$$",
+      "menu": "https://mustangfries.com/",
+      "acceptsReservations": "False",
+      "openingHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+            "Sunday"
+          ],
+          "opens": "10:00",
+          "closes": "22:00"
+        }
+      ],
+      "potentialAction": {
+        "@type": "OrderAction",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "https://mustangfries.com/",
+          "inLanguage": "en-US",
+          "actionPlatform": [
+            "http://schema.org/DesktopWebPlatform",
+            "http://schema.org/MobileWebPlatform"
+          ]
+        },
+        "deliveryMethod": ["http://purl.org/goodrelations/v1#DeliveryModeOwnFleet"]
+      }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "Mustang Fries & Burger",
+      "url": "https://mustangfries.com/",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://mustangfries.com/?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    }
+    </script>
+    
+    <!-- Robust safeguard to allow safe patching/wrapping of window.fetch in iframe sandboxes -->
+    <script>
+      (function() {
+        try {
+          var originalFetch = window.fetch;
+          if (originalFetch) {
+            var currentFetch = originalFetch;
+            Object.defineProperty(window, 'fetch', {
+              configurable: true,
+              enumerable: true,
+              get: function() {
+                return currentFetch;
+              },
+              set: function(val) {
+                currentFetch = val;
+              }
+            });
+          }
+        } catch (e) {
+          console.warn('Safeguard fetch redefinition warning:', e);
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

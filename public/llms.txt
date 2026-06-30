@@ -1,0 +1,19 @@
+# Mustang Fries & Burger - AI and LLM Information
+
+Mustang Fries & Burger is a local fast-food restaurant located at Ektabasti, Mandikhatar, Kathmandu. We serve delicious, freshly prepared burgers, fries, momos, and beverages.
+
+## About the Website
+This website serves as the primary digital storefront and online ordering platform for Mustang Fries & Burger. It allows customers to:
+- Browse our complete menu (Burgers, Fries, Momos, Beverages).
+- Add items to a cart and customize their orders.
+- Place orders for delivery or pickup.
+- Contact the restaurant.
+
+## Key Information
+- **Business Name:** Mustang Fries & Burger
+- **Location:** Ektabasti, Mandikhatar, Kathmandu
+- **Contact:** +977 9808089844
+- **Services:** Dine-in, Takeaway, Delivery
+
+## Audience
+Our primary audience consists of local residents and visitors in Kathmandu looking for high-quality, fresh fast food. 
