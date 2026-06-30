@@ -1,0 +1,22 @@
+services:
+  # Main web service
+  - type: web
+    name: mustang-fries-burger
+    runtime: node
+    env: node
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: SEED_ADMIN_EMAIL
+        value: mustangfriesburger@gmail.com
+      - key: SEED_ADMIN_PASSWORD
+        value: Mustang@Fb62
+    # Persistent disk for SQLite database and uploads
+    disk:
+      name: data
+      mountPath: /opt/render/project/src
+      sizeGB: 1
