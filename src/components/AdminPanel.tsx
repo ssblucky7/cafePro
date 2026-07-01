@@ -693,7 +693,6 @@ export default function AdminPanel() {
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      // Formulate simple flat key value map
       const payload: Record<string, string> = {};
       settings.forEach(s => {
         payload[s.key] = s.value;
@@ -702,7 +701,8 @@ export default function AdminPanel() {
       const res = await api.admin.updateSettings(payload);
       if (res.success) {
         showToast('Settings updated successfully!', 'success');
-        loadDashboardData();
+        // Refresh only settings, not the entire dashboard
+        api.admin.getSettings().then(r => r.success && setSettings(r.data)).catch(err => console.error(err));
       }
     } catch (err: any) {
       showToast(err.message, 'error');
@@ -710,14 +710,17 @@ export default function AdminPanel() {
   };
 
   const handleUpdateWorkingHour = async (id: string, updates: Partial<WorkingHour>) => {
+    // Update local state immediately (no full reload)
+    setWorkingHours(prev => prev.map(wh => wh.id === id ? { ...wh, ...updates } : wh));
     try {
       const res = await api.admin.updateWorkingHour(id, updates);
       if (res.success) {
-        showToast('Working hours range updated!', 'success');
-        loadDashboardData();
+        showToast('Working hours updated!', 'success');
       }
     } catch (err: any) {
       showToast(err.message, 'error');
+      // Revert on error
+      api.admin.getWorkingHours().then(r => r.success && setWorkingHours(r.data)).catch(console.error);
     }
   };
 
@@ -2718,16 +2721,16 @@ export default function AdminPanel() {
                         <div className="flex items-center space-x-2">
                           <input
                             type="text"
-                            value={wh.openingTime}
-                            onChange={(e) => handleUpdateWorkingHour(wh.id, { openingTime: e.target.value })}
+                            defaultValue={wh.openingTime}
+                            onBlur={(e) => { if (e.target.value !== wh.openingTime) handleUpdateWorkingHour(wh.id, { openingTime: e.target.value }); }}
                             className="bg-slate-100 px-2 py-1 rounded w-20 text-center font-mono text-xs border focus:outline-none focus:border-brand-orange"
                             title="Opening Time"
                           />
                           <span className="text-slate-400">to</span>
                           <input
                             type="text"
-                            value={wh.closingTime}
-                            onChange={(e) => handleUpdateWorkingHour(wh.id, { closingTime: e.target.value })}
+                            defaultValue={wh.closingTime}
+                            onBlur={(e) => { if (e.target.value !== wh.closingTime) handleUpdateWorkingHour(wh.id, { closingTime: e.target.value }); }}
                             className="bg-slate-100 px-2 py-1 rounded w-20 text-center font-mono text-xs border focus:outline-none focus:border-brand-orange"
                             title="Closing Time"
                           />
@@ -3713,6 +3716,167 @@ export default function AdminPanel() {
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {/* INVOICE MANUAL CREATE MODAL */}
+      {activeModal === 'invoice-manual' && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between p-6 border-b border-slate-100">
+              <h3 className="font-display font-bold text-lg text-slate-900">Create Manual Invoice</h3>
+              <button onClick={() => setActiveModal(null)} className="p-2 hover:bg-slate-100 rounded-xl transition cursor-pointer"><X className="w-4 h-4" /></button>
+            </div>
+            <form onSubmit={async (e) => {
+              e.preventDefault();
+              const f = formData as any;
+              const items = f.items || [];
+              if (!items.length) { showToast('Add at least one item.', 'error'); return; }
+              try {
+                const res = await api.admin.createInvoice({
+                  customerName: f.customerName,
+                  customerPhone: f.customerPhone,
+                  customerAddress: f.customerAddress || '',
+                  items,
+                  discountAmount: parseFloat(f.discountAmount) || 0,
+                  deliveryCharge: parseFloat(f.deliveryCharge) || 0,
+                  serviceCharge: parseFloat(f.serviceCharge) || 0,
+                  taxAmount: parseFloat(f.taxAmount) || 0,
+                  notes: f.notes || ''
+                });
+                if (res.success) {
+                  showToast('Invoice created successfully!', 'success');
+                  setActiveModal(null);
+                  setFormData({ items: [] });
+                  api.admin.getInvoices().then(r => r.success && setInvoices(r.data));
+                } else {
+                  showToast(res.message || 'Failed to create invoice.', 'error');
+                }
+              } catch (err: any) {
+                showToast(err.message || 'Error creating invoice.', 'error');
+              }
+            }} className="p-6 space-y-5">
+
+              {/* Customer Details */}
+              <div className="space-y-1">
+                <h4 className="text-xs font-bold uppercase text-slate-400 tracking-wider">Customer Details</h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Full Name *</label>
+                    <input required type="text" placeholder="e.g. Samir Thapa"
+                      value={(formData as any).customerName || ''}
+                      onChange={e => setFormData((p: any) => ({ ...p, customerName: e.target.value }))}
+                      className="w-full mt-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-brand-orange" />
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Phone *</label>
+                    <input required type="text" placeholder="e.g. 9808089844"
+                      value={(formData as any).customerPhone || ''}
+                      onChange={e => setFormData((p: any) => ({ ...p, customerPhone: e.target.value }))}
+                      className="w-full mt-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-brand-orange" />
+                  </div>
+                </div>
+                <div>
+                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Address</label>
+                  <input type="text" placeholder="e.g. Mandikhatar, Kathmandu"
+                    value={(formData as any).customerAddress || ''}
+                    onChange={e => setFormData((p: any) => ({ ...p, customerAddress: e.target.value }))}
+                    className="w-full mt-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-brand-orange" />
+                </div>
+              </div>
+
+              {/* Line Items */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-xs font-bold uppercase text-slate-400 tracking-wider">Items *</h4>
+                  <button type="button"
+                    onClick={() => setFormData((p: any) => ({ ...p, items: [...(p.items || []), { itemName: '', quantity: 1, unitPrice: 0 }] }))}
+                    className="text-xs font-bold text-brand-orange hover:underline cursor-pointer">+ Add Item</button>
+                </div>
+                {((formData as any).items || []).length === 0 && (
+                  <p className="text-xs text-slate-400 italic">No items added yet. Click "+ Add Item" to begin.</p>
+                )}
+                {((formData as any).items || []).map((item: any, idx: number) => (
+                  <div key={idx} className="grid grid-cols-12 gap-2 items-center">
+                    <div className="col-span-5">
+                      <input type="text" required placeholder="Item name"
+                        value={item.itemName}
+                        onChange={e => setFormData((p: any) => { const it = [...p.items]; it[idx].itemName = e.target.value; return { ...p, items: it }; })}
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-orange" />
+                    </div>
+                    <div className="col-span-3">
+                      <input type="number" required min="1" placeholder="Qty"
+                        value={item.quantity}
+                        onChange={e => setFormData((p: any) => { const it = [...p.items]; it[idx].quantity = parseInt(e.target.value) || 1; return { ...p, items: it }; })}
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-orange" />
+                    </div>
+                    <div className="col-span-3">
+                      <input type="number" required min="0" placeholder="Price"
+                        value={item.unitPrice}
+                        onChange={e => setFormData((p: any) => { const it = [...p.items]; it[idx].unitPrice = parseFloat(e.target.value) || 0; return { ...p, items: it }; })}
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-orange" />
+                    </div>
+                    <div className="col-span-1 flex justify-center">
+                      <button type="button"
+                        onClick={() => setFormData((p: any) => ({ ...p, items: p.items.filter((_: any, i: number) => i !== idx) }))}
+                        className="text-rose-400 hover:text-rose-600 font-bold text-lg cursor-pointer">×</button>
+                    </div>
+                  </div>
+                ))}
+                {((formData as any).items || []).length > 0 && (
+                  <div className="text-right text-xs font-bold text-slate-600 pt-1">
+                    Subtotal: Rs. {((formData as any).items || []).reduce((s: number, i: any) => s + (parseFloat(i.unitPrice) || 0) * (parseInt(i.quantity) || 1), 0).toFixed(0)}
+                  </div>
+                )}
+              </div>
+
+              {/* Charges */}
+              <div className="space-y-1">
+                <h4 className="text-xs font-bold uppercase text-slate-400 tracking-wider">Charges & Adjustments</h4>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {[['Discount (Rs.)', 'discountAmount'], ['Delivery (Rs.)', 'deliveryCharge'], ['Service (Rs.)', 'serviceCharge'], ['Tax (Rs.)', 'taxAmount']].map(([label, key]) => (
+                    <div key={key}>
+                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">{label}</label>
+                      <input type="number" min="0" placeholder="0"
+                        value={(formData as any)[key] || ''}
+                        onChange={e => setFormData((p: any) => ({ ...p, [key]: e.target.value }))}
+                        className="w-full mt-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-brand-orange" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Notes */}
+              <div>
+                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Notes (Optional)</label>
+                <textarea rows={2} placeholder="Any special notes for this invoice..."
+                  value={(formData as any).notes || ''}
+                  onChange={e => setFormData((p: any) => ({ ...p, notes: e.target.value }))}
+                  className="w-full mt-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-brand-orange resize-none" />
+              </div>
+
+              {/* Grand Total Preview */}
+              <div className="bg-slate-50 rounded-2xl p-4 flex items-center justify-between">
+                <span className="text-sm font-bold text-slate-600">Grand Total</span>
+                <span className="text-lg font-black text-brand-orange font-mono">
+                  Rs. {(
+                    ((formData as any).items || []).reduce((s: number, i: any) => s + (parseFloat(i.unitPrice) || 0) * (parseInt(i.quantity) || 1), 0)
+                    - (parseFloat((formData as any).discountAmount) || 0)
+                    + (parseFloat((formData as any).deliveryCharge) || 0)
+                    + (parseFloat((formData as any).serviceCharge) || 0)
+                    + (parseFloat((formData as any).taxAmount) || 0)
+                  ).toFixed(0)}
+                </span>
+              </div>
+
+              <div className="flex justify-end space-x-3 pt-2">
+                <button type="button" onClick={() => setActiveModal(null)}
+                  className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-5 py-2.5 rounded-xl text-xs cursor-pointer">Cancel</button>
+                <button type="submit"
+                  className="bg-brand-orange text-white font-bold px-6 py-2.5 rounded-xl text-xs cursor-pointer shadow-md">Create Invoice</button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
 
